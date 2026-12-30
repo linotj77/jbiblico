@@ -3,8 +3,12 @@
 <title>Desafio Sabe Dizer</title>
 <meta name="claude:search" content="Jogo de perguntas e respostas bíblicas em português, no estilo de programa de auditório. Dá para jogar sozinho sem limite de perguntas, em família ou grupo com código e link de convite, ou online com outras pessoas. São 30 segundos por pergunta, com ranking por acertos e tempo. Quiz bíblico, trivia, show de perguntas. Fundo roxo com cortina azul, roxa e carmim e lamparinas que se acendem a cada acerto.">
 <meta name="description" content="Perguntas bíblicas para jogar sozinho, em família ou online, com 30 segundos por pergunta e ranking.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b1546"><link rel="icon" type="image/png" href="icones/192.png"><link rel="apple-touch-icon" href="icones/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabe Dizer">
 <style>
+@font-face{font-family:Figtree;src:url(letras/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Young Serif";src:url(letras/young-serif.woff2) format("woff2");font-weight:400;font-display:swap}
 /* Azul, roxo e carmim: as cores da cortina do tabernáculo. Linho para as respostas, chama para o acerto. */
 :root{--roxo:#3b1546;--fundo:#2c0f35;--azul:#2747b8;--carmim:#c4213d;--linho:#fdf7ea;--tinta:#2a0f31;--chama:#ffc842;--claro:#e6d3ea}
 *{box-sizing:border-box;min-width:0}
@@ -37,6 +41,7 @@ label{font-weight:600}
 .lin,.modos{display:flex;gap:10px;flex-wrap:wrap}.modos button{flex:1 1 150px}
 input,select{width:100%;font:inherit;min-height:52px;border-radius:10px;border:0;padding:0 16px;background:var(--linho);color:var(--tinta)}
 #msg{color:var(--chama);min-height:1.5em}
+#inst{margin-top:6px;display:grid;gap:10px;justify-items:start}#ins{color:var(--claro);max-width:46ch;white-space:pre-line}#ins:empty{display:none}
 .cena{width:100%;height:auto;display:block}
 .regras{background:var(--fundo)}
 .regras .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding-block:28px}
@@ -50,7 +55,8 @@ input,select{width:100%;font:inherit;min-height:52px;border-radius:10px;border:0
    <p class="lead">Responda em 30 segundos. Quem acerta avança e acende uma lamparina; quem erra sai do jogo.</p>
    <form id="fm"><label for="nome">Seu nome ou apelido</label><input id="nome" maxlength="24" autocomplete="nickname" placeholder="Ex.: Ana">
     <div class="modos"><button class="go" id="jogar">Jogar sozinho</button><button type="button" class="ghost" id="bgrupo">Família ou grupo</button><button type="button" class="ghost" id="bonline">Jogar online</button></div>
-    <p id="msg" role="status"></p></form></div>
+    <p id="msg" role="status"></p></form>
+   <div id="inst" hidden><button class="ghost" id="binst">Instalar aplicativo</button><p id="ins" role="status"></p></div></div>
   <svg class="cena" viewBox="0 0 480 360" role="img" aria-label="Lamparina de barro acesa diante de uma cortina azul, roxa e carmim">
    <defs><pattern id="pn" width="96" height="360" patternUnits="userSpaceOnUse"><path fill="#2747b8" d="M0 0h32v360H0z"/><path fill="#7a2a90" d="M32 0h32v360H32z"/><path fill="#c4213d" d="M64 0h28v360H64z"/><path fill="#fdf7ea" d="M92 0h4v360h-4z"/></pattern></defs>
    <path fill="url(#pn)" d="M0 0h480v250q-20 18-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0Z"/>

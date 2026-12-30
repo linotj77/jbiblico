@@ -10,6 +10,12 @@ Jogo de perguntas bíblicas em português, com 30 segundos por pergunta.
 - **Família ou grupo:** quem cria a sala escolhe de 5 a 100 perguntas e envia o código ou o link. Todos respondem à mesma pergunta; quem erra sai.
 - **Online:** mesmas regras, em salas abertas para quem estiver jogando na hora.
 
+## Instalar como aplicativo
+
+Toque em **Instalar aplicativo** na tela inicial. No iPhone, use **Compartilhar > Adicionar à Tela de Início** no Safari. O aplicativo tem todos os modos; o jogo individual também funciona sem internet.
+
+Depois de mudar qualquer arquivo do jogo, rode `python3 fontes/versao.py` antes de publicar. Sem isso, os aplicativos instalados continuam na versão antiga.
+
 ## Publicar com o GitHub Pages
 
 Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)` e salve. Não há etapa de compilação.
@@ -22,6 +28,8 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta 
 | `app.js` | regras do jogo, salas e ranking |
 | `perguntas.json` | banco de perguntas e fontes |
 | `mqtt.min.js` | [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.18.1, licença MIT |
+| `manifest.webmanifest`, `sw.js`, `icones/` | instalação e uso sem internet |
+| `letras/` | fontes Figtree e Young Serif, licença OFL |
 | `fontes/` | textos que geram o banco; rode `python3 build.py` dentro da pasta |
 
 Não há servidor próprio. As salas e o ranking trocam mensagens por serviços públicos e gratuitos de MQTT (Eclipse, shiftr.io, EMQX e HiveMQ), e o aparelho de quem cria a sala conduz a partida. Consequências:

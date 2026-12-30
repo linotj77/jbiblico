@@ -90,9 +90,9 @@ const placar=()=>{const l=lista().slice(0,100),box=$('tb');box.textContent='';$(
   box.append(tabela(['','Jogador','Acertos','Tempo','Data'],l.map((r,i)=>[i+1,r.nome,r.certas,fmt(r.ms),r.em?new Date(r.em).toLocaleDateString('pt-BR'):'']),l.findIndex(r=>meu&&chave(r.nome)===meu)))};
 const hash=s=>{let h=5381,k=52711;for(const c of s){h=(h*33^c.codePointAt(0))>>>0;k=(k*31^c.codePointAt(0))>>>0}return h.toString(36)+k.toString(36)};
 const enviaRk=()=>{for(const c of rks){if(!c.connected||!c.leu)continue;for(const[k,r]of Object.entries(junta([...Object.values(mundo),...store.get('sd-placar',[])])))if(melhor(r,c.tem[k])){c.tem[k]=r;c.publish(RAIZ+'/rank/'+hash(k),JSON.stringify(r),{qos:1,retain:true})}}};
-const ligaRk=()=>{let tm;for(const p of Object.keys(PONTES))conecta(p,{}).then(c=>{c.tem={};rks.push(c);c.on('close',()=>{if(!$('rk').hidden)placar()});
+const rkP=new Set;const ligaRk=()=>{let tm;for(const p of Object.keys(PONTES)){if(rkP.has(p))continue;rkP.add(p);conecta(p,{}).then(c=>{c.tem={};rks.push(c);c.on('connect',()=>{if(!$('rk').hidden)placar();setTimeout(enviaRk,3500)});c.on('close',()=>{if(!$('rk').hidden)placar()});
   c.on('message',(t,m)=>{try{const r=limpa(JSON.parse(m)),k=chave(r.nome);if(!r.certas||!t.endsWith('/'+hash(k)))return;c.tem[k]=r;if(melhor(r,mundo[k]))mundo[k]=r;clearTimeout(tm);tm=setTimeout(()=>{if(!$('rk').hidden)placar()},300)}catch{}});
-  c.subscribe(RAIZ+'/rank/+',{qos:1});if(!$('rk').hidden)placar();setTimeout(()=>{c.leu=true;enviaRk()},3500)}).catch(()=>{})};
+  c.subscribe(RAIZ+'/rank/+',{qos:1});if(!$('rk').hidden)placar();setTimeout(()=>{c.leu=true;enviaRk()},3500)}).catch(()=>rkP.delete(p))}};
 const acaba=()=>{cancelAnimationFrame(raf);clearTimeout(tempo2);const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),nome:g.nome,certas:g.certas,ms:Math.round(g.ms),em:Date.now()};meu=chave(g.nome);$('fx').textContent='';
   if(r.certas){store.set('sd-placar',[...store.get('sd-placar',[]),r].slice(-300));enviaRk();if(db){const{id,...d}=r;db.doc('partidas/'+id).set(d).catch(()=>{$('fx').textContent='Não foi possível gravar no ranking compartilhado. A partida ficou salva neste aparelho.'})}}
   const l=lista(),p=l.findIndex(x=>chave(x.nome)===meu);
@@ -104,7 +104,7 @@ const acaba=()=>{cancelAnimationFrame(raf);clearTimeout(tempo2);const r={id:Date
 /* ---------- conexão ---------- */
 let lib;
 const carrega=()=>lib??=new Promise((ok,no)=>{if(self.mqtt)return ok();const s=document.createElement('script');s.src='mqtt.min.js';s.onload=ok;s.onerror=()=>{lib=null;no(Error('lib'))};document.head.append(s)});
-const conecta=async(p,op)=>{if(semRede)throw Error('sem rede');await carrega();return new Promise((ok,no)=>{const c=mqtt.connect(PONTES[p],{clientId:'jb'+Math.random().toString(36).slice(2,12),keepalive:20,connectTimeout:8000,reconnectPeriod:2000,clean:true,...op});let fim=0;
+const conecta=async(p,op)=>{if(semRede||navigator.onLine===false)throw Error('sem rede');await carrega();return new Promise((ok,no)=>{const c=mqtt.connect(PONTES[p],{clientId:'jb'+Math.random().toString(36).slice(2,12),keepalive:20,connectTimeout:8000,reconnectPeriod:2000,clean:true,...op});let fim=0;
   const t=setTimeout(()=>{if(!fim){fim=1;c.end(true);no(Error('tempo'))}},9000);c.on('error',()=>{});c.once('connect',()=>{if(!fim){fim=1;clearTimeout(t);ok(c)}})})};
 /* tenta todas as pontes ao mesmo tempo e fica com a primeira da lista entre as que responderem logo */
 const primeira=op=>new Promise((ok,no)=>{const ps=Object.keys(PONTES),pronta={};let falta=ps.length,fim=false,t=null;
@@ -233,6 +233,24 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R)acorda(
 const doLink=()=>{const m=/^#sala-([A-Za-z0-9]{6})$/.exec(location.hash);if(!m||semRede||R)return;$('cod').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname);
   if($('nome').value.trim()){tela('grupo');$('gs').textContent='Confira o código e toque em Entrar no grupo.'}else{$('msg').textContent='Você foi convidado para o grupo '+m[1].toUpperCase()+'. Escreva seu nome e toque em Família ou grupo.';$('nome').focus()}};
 addEventListener('hashchange',doLink);
+
+/* ---------- aplicativo instalável ---------- */
+let pedido=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pintaInst=()=>{$('inst').hidden=instalado()};
+const comoInstala=()=>{const u=navigator.userAgent;
+  if(/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1)return 'No iPhone ou iPad, com esta página aberta no Safari:\n1. Toque em Compartilhar (o quadrado com a seta para cima). Se ele não aparecer, toque antes em ···.\n2. Toque em Adicionar à Tela de Início.\n3. Toque em Adicionar.';
+  if(/Android/.test(u))return 'No Android, com esta página aberta no Chrome:\n1. Toque nos três pontinhos.\n2. Toque em Adicionar à tela inicial ou em Instalar app.\n3. Confirme.\nSe já instalou, abra pelo ícone Sabe Dizer.';
+  return 'No computador, abra esta página no Chrome ou no Edge e clique no ícone de instalar, no fim da barra de endereço. Se já instalou, abra pelo ícone Sabe Dizer.'};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;pintaInst()});
+addEventListener('appinstalled',()=>{pedido=null;$('inst').hidden=true;$('msg').textContent='Aplicativo instalado. Procure o ícone Sabe Dizer.'});
+$('binst').onclick=async()=>{const i=$('ins');
+  if(semRede){i.textContent='Para instalar, abra ';const a=el('a',SITE);a.href=SITE;a.target='_blank';a.rel='noopener';i.append(a);return}
+  if(pedido){const p=pedido;pedido=null;p.prompt();await p.userChoice.catch(()=>{});return}
+  i.textContent=i.textContent?'':comoInstala()};
+pintaInst();
+if(!semRede&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>{if(!semRede)ligaRk()});
 
 /* ---------- início ---------- */
 $('nome').value=store.get('sd-nome','');pintaSom();placar();doLink();
