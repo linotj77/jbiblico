@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desafio Sabe Dizer</title>
+<meta name="claude:search" content="Jogo de perguntas e respostas bíblicas em português, no estilo de programa de auditório. Dá para jogar sozinho sem limite de perguntas, em família ou grupo com código e link de convite, ou online com outras pessoas. São 30 segundos por pergunta, com ranking por acertos e tempo. Quiz bíblico, trivia, show de perguntas. Fundo roxo com cortina azul, roxa e carmim e lamparinas que se acendem a cada acerto.">
+<meta name="description" content="Perguntas bíblicas para jogar sozinho, em família ou online, com 30 segundos por pergunta e ranking.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
+<style>
+/* Azul, roxo e carmim: as cores da cortina do tabernáculo. Linho para as respostas, chama para o acerto. */
+:root{--roxo:#3b1546;--fundo:#2c0f35;--azul:#2747b8;--carmim:#c4213d;--linho:#fdf7ea;--tinta:#2a0f31;--chama:#ffc842;--claro:#e6d3ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color-scheme:dark;background:var(--roxo);color:#fff;font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--chama)}[hidden]{display:none!important}
+.w{max-width:1120px;margin:auto;padding-inline:20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:48px;border-radius:10px;padding:10px 20px}
+button:disabled{cursor:default}
+.go{background:var(--chama);color:var(--tinta);font-weight:800}.go:hover{background:#ffd873}
+.ghost{background:var(--fundo);color:#fff;font-weight:600}.ghost:hover{background:#1f0926}
+:focus-visible{outline:3px solid var(--chama);outline-offset:3px}
+.cortina{height:26px;background:repeating-linear-gradient(90deg,var(--azul) 0 34px,#7a2a90 34px 68px,var(--carmim) 68px 102px,var(--linho) 102px 107px)}
+.l .f{opacity:0;transition:opacity .4s}.l.on .f{opacity:1}
+.l .f{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.7s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(.9,1.1) skewX(-4deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="corpo"><circle cx="9" cy="27" r="6" fill="none" stroke="#c98a5b" stroke-width="4"/><path d="M10 28C16 17 40 16 48 25l13-4c-1 10-12 21-30 21-13 0-21-6-21-14Z" fill="#d99a68"/><path d="M18 27c7-5 17-5 23 0" fill="none" stroke="#8d5230" stroke-width="3" stroke-linecap="round"/><path d="M23 42h16l3 5H20Z" fill="#b57648"/></g>
+<g id="fogo"><path d="M58 21c-7-4-5-11 1-20 5 8 7 15-1 20Z" fill="#ffc842"/><path d="M58 21c-3-3-2-6 1-10 2 4 3 8-1 10Z" fill="#fff3c4"/></g></defs></svg>
+<div class="cortina"></div>
+
+<style>
+#home .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;padding-block:44px 52px;align-items:center}
+#home h1{font-size:clamp(38px,6vw,52px);margin-bottom:14px}
+#home .lead{color:var(--claro);max-width:46ch}
+form{margin-top:26px;display:grid;gap:8px}
+label{font-weight:600}
+.lin,.modos{display:flex;gap:10px;flex-wrap:wrap}.modos button{flex:1 1 150px}
+input,select{width:100%;font:inherit;min-height:52px;border-radius:10px;border:0;padding:0 16px;background:var(--linho);color:var(--tinta)}
+#msg{color:var(--chama);min-height:1.5em}
+.cena{width:100%;height:auto;display:block}
+.regras{background:var(--fundo)}
+.regras .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding-block:28px}
+.regras b{display:block;font:400 28px/1.1 "Young Serif",serif;color:var(--chama);margin-bottom:4px}
+.regras p{font-size:16px;color:var(--claro)}
+@media(max-width:800px){#home .top{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:28px 32px}.cena{max-height:230px;order:-1}.regras .w{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+</style>
+<main id="home">
+ <section class="w top">
+  <div><h1>Desafio Sabe Dizer</h1>
+   <p class="lead">Responda em 30 segundos. Quem acerta avança e acende uma lamparina; quem erra sai do jogo.</p>
+   <form id="fm"><label for="nome">Seu nome ou apelido</label><input id="nome" maxlength="24" autocomplete="nickname" placeholder="Ex.: Ana">
+    <div class="modos"><button class="go" id="jogar">Jogar sozinho</button><button type="button" class="ghost" id="bgrupo">Família ou grupo</button><button type="button" class="ghost" id="bonline">Jogar online</button></div>
+    <p id="msg" role="status"></p></form></div>
+  <svg class="cena" viewBox="0 0 480 360" role="img" aria-label="Lamparina de barro acesa diante de uma cortina azul, roxa e carmim">
+   <defs><pattern id="pn" width="96" height="360" patternUnits="userSpaceOnUse"><path fill="#2747b8" d="M0 0h32v360H0z"/><path fill="#7a2a90" d="M32 0h32v360H32z"/><path fill="#c4213d" d="M64 0h28v360H64z"/><path fill="#fdf7ea" d="M92 0h4v360h-4z"/></pattern></defs>
+   <path fill="url(#pn)" d="M0 0h480v250q-20 18-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0Z"/>
+   <path fill="#fdf7ea" d="M0 0h480v16H0z"/>
+   <circle cx="374" cy="120" r="96" fill="#ffc842" opacity=".28"/><circle cx="374" cy="120" r="58" fill="#ffc842" opacity=".4"/>
+   <path fill="#2c0f35" d="M40 316h400v44H40z"/><path fill="#5b2a67" d="M40 316h400v10H40z"/>
+   <g class="l on" transform="translate(60 80) scale(5.1)"><use href="#corpo"/><use class="f" href="#fogo"/></g></svg>
+ </section>
+ <section class="regras"><div class="w">
+  <div><b>30 segundos</b><p>para confirmar cada resposta</p></div>
+  <div><b>1 erro</b><p>encerra a partida</p></div>
+  <div><b>3 ajudas</b><p>só no jogo individual, uma vez cada</p></div>
+  <div><b id="tot">3.690 perguntas</b><p>tiradas só do jw.org e do wol.jw.org</p></div>
+ </div></section>
+</main>
+
+<style>
+.sala{padding-block:36px 48px}.sala h2{font-size:clamp(30px,5vw,44px);margin-bottom:10px}.sala .sub{color:var(--claro);max-width:62ch}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.cx{background:var(--fundo);border-radius:16px;padding:24px;display:grid;gap:12px;align-content:start}.cx h3{font-size:24px}.cx p{color:var(--claro)}
+.cx{margin:0}
+.cx .ghost,.gente li{background:#5b2a67}.cx .ghost:hover{background:#743982}
+#cod{text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.codigo{font:400 clamp(44px,11vw,76px)/1 "Young Serif",serif;color:var(--chama);letter-spacing:.06em;overflow-wrap:anywhere}
+.gente{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.gente li{border-radius:10px;padding:8px 14px;font-weight:600;overflow-wrap:anywhere}
+.gente li.ok{background:var(--azul)}.gente li.fora{background:none;color:#b893c0;text-decoration:line-through;box-shadow:inset 0 0 0 1px #64376f}
+.gente small{font-weight:400}
+.st{color:var(--chama);min-height:1.5em}
+.abertas{display:grid;gap:8px}.abertas button{background:#5b2a67;display:flex;justify-content:space-between;gap:12px;text-align:start}.abertas button:hover{background:#743982}
+@media(max-width:760px){.duas{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="grupo" class="w sala" hidden><h2 id="gt" tabindex="-1">Família ou grupo</h2><p class="sub">Todos respondem à mesma pergunta, cada um no seu aparelho. Quem erra ou deixa o tempo acabar sai. Vence quem acertar mais e, no empate, quem for mais rápido.</p>
+ <div class="duas">
+  <div class="cx"><h3>Criar um grupo</h3><label for="qtd">Quantas perguntas na rodada</label><select id="qtd"><option>5<option selected>10<option>15<option>20<option>30<option>50<option>100</select><button class="go" id="criar">Criar e gerar código</button></div>
+  <form class="cx" id="fe"><h3>Entrar com código</h3><label for="cod">Código do grupo</label><input id="cod" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Ex.: E7KQ2M"><button class="go">Entrar no grupo</button></form>
+ </div><p class="st" id="gs" role="status"></p><button class="ghost" data-volta>Voltar</button></main>
+<main id="online" class="w sala" hidden><h2 id="ot" tabindex="-1">Jogar online</h2><p class="sub">Mesmas regras do grupo, com outras pessoas que estiverem jogando agora. Não há conversa: os outros só veem o seu apelido. Prefira não usar o nome completo.</p>
+ <div class="duas">
+  <div class="cx"><h3>Partida rápida</h3><p>Entra numa sala aberta. Se não houver nenhuma, abre uma para você, e a partida começa 20 segundos depois que a segunda pessoa entrar.</p><label for="oqtd">Perguntas, se eu abrir a sala</label><select id="oqtd"><option>5<option>10<option selected>15<option>20<option>30</select><button class="go" id="rapida">Procurar partida</button></div>
+  <div class="cx"><h3>Salas abertas agora</h3><div class="abertas" id="abertas"></div><p id="nenhuma">Procurando salas…</p></div>
+ </div><p class="st" id="os" role="status"></p><button class="ghost" data-volta>Voltar</button></main>
+<main id="espera" class="w sala" hidden><p class="sub" id="et"></p><p class="codigo" id="ec" tabindex="-1"></p>
+ <div class="lin" id="conv"><button class="go" id="copia">Copiar link de convite</button><a class="ghost btn" id="zap" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div>
+ <style>.btn{display:inline-flex;align-items:center;min-height:48px;border-radius:10px;padding:10px 20px;text-decoration:none}.ec2{margin:26px 0 10px;font-size:24px}</style>
+ <h3 class="ec2" id="eq"></h3><ul class="gente" id="el"></ul><p class="st" id="es" role="status" style="margin-top:14px"></p>
+ <div class="lin"><button class="go" id="inicia">Começar a partida</button><button class="ghost" id="deixa">Sair da sala</button></div></main>
+
+<style>
+#game{padding-block:20px 40px}
+.barra{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.barra p{color:var(--claro)}.barra b{color:#fff}
+.lamps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:14px auto 20px;max-width:760px}
+.lamps svg{width:100%;height:auto;opacity:.45}.lamps .on{opacity:1}.lamps .cur{opacity:.95;background:var(--fundo);border-radius:8px}
+.palco{background:var(--fundo);border-radius:16px;padding:clamp(18px,3.5vw,34px);display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:20px 28px;align-items:center}
+#q{font-size:clamp(23px,3.4vw,34px);line-height:1.22}
+#q:focus{outline:0}
+.nv{color:var(--chama);font-weight:600;margin-bottom:8px}
+.rel{position:relative;width:116px;height:116px}.rel svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rel circle{fill:none;stroke-width:9}.rel .a{stroke:#5b2a67}.rel .b{stroke:var(--chama)}
+.rel b{position:absolute;inset:0;display:grid;place-items:center;font:400 40px/1 "Young Serif",serif;font-variant-numeric:tabular-nums}
+.rel.fim .b{stroke:#ff5f78}.rel.fim b{color:#ff9bab}
+#ops{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.op{background:var(--linho);color:var(--tinta);text-align:start;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;font-weight:600;min-height:68px;padding:12px 16px;border:3px solid var(--linho)}
+.op i{font:400 24px/1 "Young Serif",serif;color:var(--carmim)}
+.op:not(:disabled):hover{border-color:var(--chama)}
+.op small{display:block;font-size:14px;font-weight:800}
+.op.sel{background:var(--azul);border-color:var(--chama);color:#fff}.op.sel i{color:var(--chama)}
+.op.fora{opacity:.22}
+.op.certa{background:var(--chama);border-color:var(--chama);color:var(--tinta)}.op.certa i{color:var(--tinta)}
+.op.errada{background:var(--carmim);border-color:var(--carmim);color:#fff}.op.errada i{color:#fff}
+.pe{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.aj{display:flex;flex-wrap:wrap;gap:8px}.aj button{background:#5b2a67;font-weight:600;padding-inline:16px}.aj button:not(:disabled):hover{background:#743982}.aj button:disabled{opacity:.4;text-decoration:line-through}
+#conf{min-width:170px}#conf:disabled{opacity:.35}
+#info{grid-column:1/-1;color:var(--claro)}#info b{color:#fff}
+@media(max-width:640px){.lamps{grid-template-columns:repeat(10,minmax(0,1fr))}.palco{grid-template-columns:minmax(0,1fr) 76px;gap:16px;align-items:start}.rel{width:76px;height:76px}.rel b{font-size:27px}#ops{grid-template-columns:minmax(0,1fr);gap:9px}.op{min-height:56px;padding:8px 14px}#conf{width:100%;order:-1}.pe>.aj{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pe>.aj button{padding:6px;font-size:14px;line-height:1.2}.barra .aj{flex:none;flex-wrap:nowrap}.barra .aj button{padding-inline:10px;font-size:14px}}
+</style>
+<main id="game" class="w" hidden>
+ <div class="barra"><p><b id="jn"></b>, <span id="jp"></span></p><div class="aj"><button id="som" aria-pressed="true">Som ligado</button><button id="sair">Encerrar</button></div></div>
+ <div class="lamps" id="lamps" role="img"></div>
+ <ul class="gente" id="turma" style="margin:14px 0 20px" hidden></ul>
+ <div class="palco">
+  <div><p class="nv" id="nv"></p><h2 id="q" tabindex="-1"></h2></div>
+  <div class="rel" id="rel" role="timer"><svg viewBox="0 0 100 100"><circle class="a" cx="50" cy="50" r="44"/><circle class="b" id="arc" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100"/></svg><b id="seg">30</b></div>
+  <div id="ops"></div>
+  <p id="info" role="status"></p>
+  <div class="pe"><div class="aj" id="aj"><button data-a="duas">Eliminar duas</button><button data-a="texto">Ver uma dica</button><button data-a="pular">Pular pergunta</button></div><button class="go" id="conf">Confirmar</button></div>
+ </div>
+</main>
+
+<main id="podio" class="w sala" hidden><h2 id="pt" tabindex="-1"></h2><p class="sub" id="ps"></p><div id="pb" style="margin:24px 0"></div><div class="lin"><button class="go" id="denovo">Jogar outra rodada</button><button class="ghost" id="psai">Sair do grupo</button></div></main>
+<style>
+#fim{padding-block:48px 40px;text-align:center}
+#fim h2{font-size:clamp(34px,5.5vw,50px)}
+#fim .n{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 48px;margin:26px 0}
+#fim .n b{display:block;font:400 46px/1.1 "Young Serif",serif;color:var(--chama)}
+#fim .lin{justify-content:center;margin-top:24px}
+#rk{padding-block:44px 48px}
+#rk h2{font-size:34px}
+#rk .sub{color:var(--claro);margin:8px 0 18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:start;font-weight:600;color:var(--claro);padding:8px 10px}
+td{padding:13px 10px;border-top:1px solid #64376f}
+th:nth-child(n+3),td:nth-child(n+3){text-align:end}
+td:first-child{font:400 22px/1 "Young Serif",serif;color:var(--chama);width:52px}
+td:nth-child(2){overflow-wrap:anywhere;font-weight:600}
+tr.eu td{background:var(--azul)}
+.vaz{background:var(--fundo);border-radius:12px;padding:22px}
+footer{background:var(--fundo);color:var(--claro);font-size:15px}footer .w{padding-block:24px 30px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:#fff}
+#eds{columns:3 230px;list-style:none;padding:0;margin:6px 0 0}#eds li{padding:4px 0}
+@media(max-width:560px){td,th{padding-inline:6px}.dt{display:none}}
+</style>
+<main id="fim" class="w" hidden><h2 id="ft" tabindex="-1"></h2><p id="fs"></p><div class="n"><div><b id="fa"></b>respostas certas</div><div><b id="fm2"></b>tempo total</div><div><b id="fp"></b>posição no ranking</div></div><p id="fx"></p><div class="lin"><button class="go" id="again">Jogar de novo</button><button class="ghost" id="inicio">Trocar de jogador</button></div></main>
+<section id="rk" class="w"><h2>Ranking do jogo individual</h2><p class="sub">As perguntas não têm limite: a partida segue até o primeiro erro. Mais acertos primeiro. No empate, vence o menor tempo. Vale a melhor partida de cada nome. <span id="onde"></span></p><div id="tb"></div></section>
+<footer><div class="w"><p>Jogo independente, sem vínculo com o jw.org. Os fatos vêm só do jw.org e do wol.jw.org, com enunciados reescritos; as alternativas erradas foram criadas para o jogo. No ranking e nas partidas em grupo, seu apelido e seus resultados ficam visíveis para outras pessoas.</p><details><summary>Ver as páginas usadas como fonte</summary><ul id="eds"></ul></details></div></footer>
+<script src="app.js"></script></body></html>

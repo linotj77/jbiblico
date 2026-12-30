@@ -1,0 +1,126 @@
+# livros
+Gênesis|Moisés|Ermo|1513 AEC
+Êxodo|Moisés|Ermo|1512 AEC
+Levítico|Moisés|Ermo|1512 AEC
+Números|Moisés|Ermo e planícies de Moabe|1473 AEC
+Deuteronômio|Moisés|Planícies de Moabe|1473 AEC
+Josué|Josué|Canaã|c. 1450 AEC
+Juízes|Samuel|Israel|c. 1100 AEC
+Rute|Samuel|Israel|c. 1090 AEC
+1 Samuel|Samuel, Gade e Natã|Israel|c. 1077 AEC
+2 Samuel|Gade e Natã|Israel|c. 1040 AEC
+1 Reis|Jeremias|Judá e Egito|580 AEC
+2 Reis|Jeremias|Judá e Egito|580 AEC
+1 Crônicas|Esdras||c. 460 AEC
+2 Crônicas|Esdras||c. 460 AEC
+Esdras|Esdras|Jerusalém|c. 460 AEC
+Neemias|Neemias|Jerusalém|depois de 443 AEC
+Ester|Mordecai|Susã, em Elão|c. 475 AEC
+Jó|Moisés|Ermo|c. 1473 AEC
+Salmos|Davi e outros||c. 460 AEC
+Provérbios|Salomão, Agur e Lemuel|Jerusalém|c. 716 AEC
+Eclesiastes|Salomão|Jerusalém|antes de 1000 AEC
+Cântico de Salomão|Salomão|Jerusalém|c. 1020 AEC
+Isaías|Isaías|Jerusalém|c. 732 AEC
+Jeremias|Jeremias|Judá e Egito|580 AEC
+Lamentações|Jeremias|Perto de Jerusalém|607 AEC
+Ezequiel|Ezequiel|Babilônia|591 AEC
+Daniel|Daniel|Babilônia|c. 536 AEC
+Oseias|Oseias|Distrito de Samaria|depois de 745 AEC
+Joel|Joel|Judá|
+Amós|Amós|Judá|c. 803 AEC
+Obadias|Obadias||c. 607 AEC
+Jonas|Jonas||c. 844 AEC
+Miqueias|Miqueias|Judá|antes de 716 AEC
+Naum|Naum|Judá|antes de 632 AEC
+Habacuque|Habacuque|Judá|
+Sofonias|Sofonias|Judá|antes de 648 AEC
+Ageu|Ageu|Jerusalém|520 AEC
+Zacarias|Zacarias|Jerusalém|518 AEC
+Malaquias|Malaquias|Jerusalém|depois de 443 AEC
+Mateus|Mateus|Palestina|c. 41 EC
+Marcos|Marcos|Roma|c. 60-65 EC
+Lucas|Lucas|Cesareia|c. 56-58 EC
+João|O apóstolo João|Éfeso, ou perto dali|c. 98 EC
+Atos|Lucas|Roma|c. 61 EC
+Romanos|Paulo|Corinto|c. 56 EC
+1 Coríntios|Paulo|Éfeso|c. 55 EC
+2 Coríntios|Paulo|Macedônia|c. 55 EC
+Gálatas|Paulo|Corinto ou Antioquia da Síria|c. 50-52 EC
+Efésios|Paulo|Roma|c. 60-61 EC
+Filipenses|Paulo|Roma|c. 60-61 EC
+Colossenses|Paulo|Roma|c. 60-61 EC
+1 Tessalonicenses|Paulo|Corinto|c. 50 EC
+2 Tessalonicenses|Paulo|Corinto|c. 51 EC
+1 Timóteo|Paulo|Macedônia|c. 61-64 EC
+2 Timóteo|Paulo|Roma|c. 65 EC
+Tito|Paulo||c. 61-64 EC
+Filêmon|Paulo|Roma|c. 60-61 EC
+Hebreus|Paulo|Roma|c. 61 EC
+Tiago|Tiago, irmão de Jesus|Jerusalém|antes de 62 EC
+1 Pedro|Pedro|Babilônia|c. 62-64 EC
+2 Pedro|Pedro||c. 64 EC
+1 João|O apóstolo João|Éfeso, ou perto dali|c. 98 EC
+2 João|O apóstolo João|Éfeso, ou perto dali|c. 98 EC
+3 João|O apóstolo João|Éfeso, ou perto dali|c. 98 EC
+Judas|Judas, irmão de Jesus||c. 65 EC
+Revelação|O apóstolo João|Patmos|c. 96 EC
+# judá
+Roboão|997 AEC|17 anos
+Abias|980 AEC|3 anos
+Asa|978 AEC|41 anos
+Jeosafá|937 AEC|25 anos
+Jeorão|913 AEC|8 anos
+Acazias|c. 906 AEC|1 ano
+Atalia|c. 905 AEC|6 anos
+Jeoás|898 AEC|40 anos
+Amazias|858 AEC|29 anos
+Uzias|829 AEC|52 anos
+Jotão|777 AEC|16 anos
+Acaz|762 AEC|16 anos
+Ezequias|746 AEC|29 anos
+Manassés|716 AEC|55 anos
+Amom|661 AEC|2 anos
+Josias|659 AEC|31 anos
+Jeoacaz|628 AEC|3 meses
+Jeoiaquim|628 AEC|11 anos
+Joaquim|618 AEC|3 meses e 10 dias
+Zedequias|617 AEC|11 anos
+# israel
+Jeroboão|997 AEC|22 anos
+Nadabe|c. 976 AEC|2 anos
+Baasa|c. 975 AEC|24 anos
+Elá|c. 952 AEC|2 anos
+Zinri|c. 951 AEC|7 dias
+Onri|c. 947 AEC|
+Acabe|c. 940 AEC|22 anos
+Acazias|c. 920 AEC|2 anos
+Jeorão|c. 917 AEC|12 anos
+Jeú|c. 905 AEC|28 anos
+Jeoacaz|876 AEC|14 anos
+Jeoás|c. 859 AEC|16 anos
+Jeroboão II|c. 844 AEC|41 anos
+Zacarias||
+Salum|c. 791 AEC|1 mês
+Menaém|c. 791 AEC|10 anos
+Pecaías|c. 780 AEC|2 anos
+Peca|c. 778 AEC|20 anos
+Oseias||
+# jesus
+Gabriel anunciou a Zacarias o nascimento de João Batista|Jerusalém|Lucas 1:5-25|1001061207
+Jesus nasceu|Belém|Lucas 2:1-7|1001061207
+Jesus, com 12 anos, fez perguntas aos instrutores|Jerusalém|Lucas 2:41-50|1001061207
+Jesus aprendeu carpintaria|Nazaré|Lucas 2:51, 52|1001061207
+Jesus foi batizado|Rio Jordão|Mateus 3:13-17|1001061200
+Jesus foi tentado pelo Diabo|Deserto da Judeia|Mateus 4:1-11|1001061200
+Jesus transformou água em vinho|Caná|João 2:1-12|1001061200
+Jesus conversou com Nicodemos|Jerusalém|João 3:1-21|1001061200
+Jesus ensinou samaritanos a caminho da Galileia|Sicar|João 4:4-43|1001061200
+Jesus curou a sogra de Simão|Cafarnaum|Marcos 1:21-34|1001061200
+Jesus curou um homem em Betesda|Jerusalém|João 5:1-47|1001061200
+Jesus ressuscitou o filho de uma viúva|Naim|Lucas 7:11-17|1001061200
+Jesus mandou demônios para os porcos|Região de Gadara|Marcos 5:1-20|1001061200
+João Batista foi decapitado por ordem de Herodes|Tiberíades|Mateus 14:1-12|1001061200
+Jesus falou do pão da vida|Cafarnaum|João 6:22-71|1001061200
+Jesus curou a filha de uma mulher siro-fenícia|Fenícia|Mateus 15:21-28|1001061200
+Jesus se recusou a dar um sinal, exceto o de Jonas, depois de alimentar 4.000|Magadã|Mateus 15:39-16:4|1001061200
