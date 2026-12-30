@@ -2,7 +2,7 @@
    um serviço público de mensagens (MQTT), e o aparelho de quem cria a sala conduz a partida. */
 {
 const $=i=>document.getElementById(i),T=30000,LET='ABCD',NV=['','Fácil','Média','Difícil'],SITE='https://linotj77.github.io/jbiblico/';
-const PONTES=self.JB_PONTES||{E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt'},RAIZ='jbiblico/v1';
+const PONTES=self.JB_PONTES||{M:'wss://mqtt.eclipseprojects.io:443/mqtt',S:'wss://public:public@public.cloud.shiftr.io:443/mqtt',E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt'},RAIZ='jbiblico/v1';
 const semRede=!!self.claude; /* dentro do Claude, a página não pode abrir conexões */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -79,20 +79,20 @@ const ajuda=a=>{if(g?.fase!=='q'||g.aj[a])return;g.aj[a]=1;g.el=gasto();
   mostra(a==='pular')};
 
 /* ---------- ranking ---------- */
-let db=null,remoto=[],mundo={},meu=null,rkc=null;
+let db=null,remoto=[],mundo={},meu=null,rks=[];const rkOk=()=>rks.some(c=>c.connected);
 const limpa=r=>({id:String(r.id||''),nome:String(r.nome||'').slice(0,24),certas:Math.max(0,Math.min(5000,Math.floor(+r.certas)||0)),ms:Math.max(0,+r.ms||0),em:+r.em||0});
 const melhor=(a,b)=>!b||a.certas>b.certas||a.certas===b.certas&&a.ms<b.ms;
 const junta=l=>{const m={};for(const r of l.map(limpa)){if(!r.nome.trim()||!r.certas)continue;const k=chave(r.nome);if(melhor(r,m[k]))m[k]=r}return m};
 const lista=()=>Object.values(junta([...remoto,...Object.values(mundo),...store.get('sd-placar',[])])).sort((a,b)=>b.certas-a.certas||a.ms-b.ms||a.em-b.em);
 const tabela=(cab,linhas,meuI)=>{const t=el('table'),lin=(c,tag,cl)=>{const tr=el('tr',null,cl);c.forEach((x,i)=>tr.append(el(tag,x,i===4?'dt':'')));t.append(tr)};lin(cab,'th');linhas.forEach((c,i)=>lin(c,'td',i===meuI?'eu':''));return t};
-const placar=()=>{const l=lista().slice(0,100),box=$('tb');box.textContent='';$('onde').textContent=db||rkc?.connected?'Este ranking é compartilhado.':'Por enquanto, só as partidas deste aparelho.';
+const placar=()=>{const l=lista().slice(0,100),box=$('tb');box.textContent='';$('onde').textContent=db||rkOk()?'Este ranking é compartilhado.':'Por enquanto, só as partidas deste aparelho.';
   if(!l.length){box.append(el('p','Ninguém pontuou ainda. O primeiro lugar está livre.','vaz'));return}
   box.append(tabela(['','Jogador','Acertos','Tempo','Data'],l.map((r,i)=>[i+1,r.nome,r.certas,fmt(r.ms),r.em?new Date(r.em).toLocaleDateString('pt-BR'):'']),l.findIndex(r=>meu&&chave(r.nome)===meu)))};
 const hash=s=>{let h=5381,k=52711;for(const c of s){h=(h*33^c.codePointAt(0))>>>0;k=(k*31^c.codePointAt(0))>>>0}return h.toString(36)+k.toString(36)};
-const enviaRk=()=>{if(!rkc?.connected)return;for(const[k,r]of Object.entries(junta(store.get('sd-placar',[]))))if(melhor(r,mundo[k])){mundo[k]=r;rkc.publish(RAIZ+'/rank/'+hash(k),JSON.stringify(r),{qos:1,retain:true})}};
-const ligaRk=async()=>{try{const c=await conecta('E',{});rkc=c;let tm;c.on('close',placar);c.on('connect',placar);
-  c.on('message',(t,m)=>{try{const r=limpa(JSON.parse(m)),k=chave(r.nome);if(r.certas&&t.endsWith('/'+hash(k))&&melhor(r,mundo[k]))mundo[k]=r;clearTimeout(tm);tm=setTimeout(()=>{if(!$('rk').hidden)placar()},300)}catch{}});
-  c.subscribe(RAIZ+'/rank/+',{qos:1});placar();setTimeout(enviaRk,3500)}catch{}};
+const enviaRk=()=>{for(const c of rks){if(!c.connected||!c.leu)continue;for(const[k,r]of Object.entries(junta([...Object.values(mundo),...store.get('sd-placar',[])])))if(melhor(r,c.tem[k])){c.tem[k]=r;c.publish(RAIZ+'/rank/'+hash(k),JSON.stringify(r),{qos:1,retain:true})}}};
+const ligaRk=()=>{let tm;for(const p of Object.keys(PONTES))conecta(p,{}).then(c=>{c.tem={};rks.push(c);c.on('close',()=>{if(!$('rk').hidden)placar()});
+  c.on('message',(t,m)=>{try{const r=limpa(JSON.parse(m)),k=chave(r.nome);if(!r.certas||!t.endsWith('/'+hash(k)))return;c.tem[k]=r;if(melhor(r,mundo[k]))mundo[k]=r;clearTimeout(tm);tm=setTimeout(()=>{if(!$('rk').hidden)placar()},300)}catch{}});
+  c.subscribe(RAIZ+'/rank/+',{qos:1});if(!$('rk').hidden)placar();setTimeout(()=>{c.leu=true;enviaRk()},3500)}).catch(()=>{})};
 const acaba=()=>{cancelAnimationFrame(raf);clearTimeout(tempo2);const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),nome:g.nome,certas:g.certas,ms:Math.round(g.ms),em:Date.now()};meu=chave(g.nome);$('fx').textContent='';
   if(r.certas){store.set('sd-placar',[...store.get('sd-placar',[]),r].slice(-300));enviaRk();if(db){const{id,...d}=r;db.doc('partidas/'+id).set(d).catch(()=>{$('fx').textContent='Não foi possível gravar no ranking compartilhado. A partida ficou salva neste aparelho.'})}}
   const l=lista(),p=l.findIndex(x=>chave(x.nome)===meu);
@@ -106,6 +106,10 @@ let lib;
 const carrega=()=>lib??=new Promise((ok,no)=>{if(self.mqtt)return ok();const s=document.createElement('script');s.src='mqtt.min.js';s.onload=ok;s.onerror=()=>{lib=null;no(Error('lib'))};document.head.append(s)});
 const conecta=async(p,op)=>{if(semRede)throw Error('sem rede');await carrega();return new Promise((ok,no)=>{const c=mqtt.connect(PONTES[p],{clientId:'jb'+Math.random().toString(36).slice(2,12),keepalive:20,connectTimeout:8000,reconnectPeriod:2000,clean:true,...op});let fim=0;
   const t=setTimeout(()=>{if(!fim){fim=1;c.end(true);no(Error('tempo'))}},9000);c.on('error',()=>{});c.once('connect',()=>{if(!fim){fim=1;clearTimeout(t);ok(c)}})})};
+/* tenta todas as pontes ao mesmo tempo e fica com a primeira da lista entre as que responderem logo */
+const primeira=op=>new Promise((ok,no)=>{const ps=Object.keys(PONTES),pronta={};let falta=ps.length,fim=false,t=null;
+  const escolhe=()=>{if(fim)return;fim=true;clearTimeout(t);const p=ps.find(p=>pronta[p]);for(const x of ps)if(x!==p)pronta[x]?.end(true);p?ok([p,pronta[p]]):no(Error('sem ponte'))};
+  for(const p of ps)conecta(p,op(p)).then(c=>{if(fim){c.end(true);return}pronta[p]=c;if(p===ps[0])escolhe();else t??=setTimeout(escolhe,1500)}).catch(()=>{}).finally(()=>{if(!--falta)escolhe()})});
 const manda=(c,t,o,cb)=>{try{c.publish(t,JSON.stringify(o),{qos:1},cb)}catch{}};
 
 /* ---------- salas: grupo e online ---------- */
@@ -121,7 +125,7 @@ const larga=(aviso)=>{if(!R)return;const r=R;R=null;cancelAnimationFrame(raf);cl
 
 /* quem cria a sala */
 const cria=async({n,publica,nome,aviso})=>{aviso('Abrindo a sala…');const abc='23456789ABCDEFGHJKMNPQRSTUVWXYZ',cauda=Array.from({length:5},()=>abc[Math.floor(Math.random()*abc.length)]).join('');
-  let c,cod;for(const p of Object.keys(PONTES)){try{cod=p+cauda;c=await conecta(p,{will:{topic:topico(cod,'dono'),payload:'{"fase":"caiu"}',qos:1}});break}catch{}}
+  let c,cod;try{const[p,x]=await primeira(p=>({will:{topic:topico(p+cauda,'dono'),payload:'{"fase":"caiu"}',qos:1}}));c=x;cod=p+cauda}catch{}
   if(!c){aviso('Não foi possível conectar. Confira a internet e tente de novo.');return}
   R={dono:true,c,cod,ids:[],resp:{},st:{fase:'sala',cod,publica,n,i:-1,js:[{id:eu,nome,vivo:true,certas:0,ms:0,on:true}]}};aviso('');
   c.on('message',(t,m)=>{if(!R||R.c!==c)return;try{recebe(JSON.parse(m))}catch{}});c.subscribe(topico(cod,'gente'),{qos:1});
@@ -190,10 +194,10 @@ const confirmaG=()=>{const s=R?.st;if(!s||s.fase!=='q'||R.sel===null||R.enviei)r
 
 /* salas abertas */
 let vit=null,salas={};
-const olha=async()=>{fechaVit();const v=vit={};salas={};pintaSalas();try{const c=await conecta('E',{});if(vit!==v){c.end();return}v.c=c;
-  c.on('message',(t,m)=>{try{const s=JSON.parse(m),cod=txt(s.cod,6);if(!/^[EH][2-9A-Z]{5}$/.test(cod))return;salas[cod]={cod,nome:txt(s.nome,24),n:+s.n||0,g:+s.g||1,em:Date.now()};if(Object.keys(salas).length>60)salas={};pintaSalas()}catch{}});c.subscribe(RAIZ+'/salas');v.t=setInterval(pintaSalas,2000);v.desde=Date.now();setTimeout(pintaSalas,4500)}
-  catch{if(vit===v)$('nenhuma').textContent='Não foi possível conectar. Confira a internet e tente de novo.'}};
-const fechaVit=()=>{if(vit){clearInterval(vit.t);vit.c?.end();vit=null}};
+const olha=async()=>{fechaVit();const v=vit={};salas={};pintaSalas();v.cs=[];v.t=setInterval(pintaSalas,2000);const liga=async p=>{const c=await conecta(p,{});if(vit!==v){c.end();return}v.cs.push(c);v.desde??=Date.now();setTimeout(pintaSalas,4500);
+  c.on('message',(t,m)=>{try{const s=JSON.parse(m),cod=txt(s.cod,6);if(!/^[A-Z][2-9A-Z]{5}$/.test(cod)||!PONTES[cod[0]])return;salas[cod]={cod,nome:txt(s.nome,24),n:+s.n||0,g:+s.g||1,em:Date.now()};if(Object.keys(salas).length>60)salas={};pintaSalas()}catch{}});c.subscribe(RAIZ+'/salas')};
+  try{await Promise.any(Object.keys(PONTES).map(liga))}catch{if(vit===v){clearInterval(v.t);v.falhou=true;$('nenhuma').textContent='Não foi possível conectar. Confira a internet e tente de novo.'}}};
+const fechaVit=()=>{if(vit){clearInterval(vit.t);for(const c of vit.cs)c.end();vit=null}};
 const abertas=()=>Object.values(salas).filter(s=>Date.now()-s.em<7000&&s.g<MAXPUB).sort((a,b)=>b.g-a.g);
 const pintaSalas=()=>{const b=$('abertas'),l=abertas().slice(0,12);b.textContent='';for(const s of l){const x=el('button');x.append(el('span','Sala de '+s.nome),el('small',plural(s.g,'pessoa','pessoas')+', '+s.n+' perguntas'));x.onclick=()=>vaiOnline(s.cod);b.append(x)}
   $('nenhuma').textContent=l.length?'':vit?.desde&&Date.now()-vit.desde>4000?'Nenhuma sala aberta neste momento.':'Procurando salas…'};

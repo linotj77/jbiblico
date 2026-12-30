@@ -24,7 +24,7 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta 
 | `mqtt.min.js` | [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.18.1, licença MIT |
 | `fontes/` | textos que geram o banco; rode `python3 build.py` dentro da pasta |
 
-Não há servidor próprio. As salas e o ranking trocam mensagens por serviços públicos e gratuitos de MQTT (EMQX e HiveMQ), e o aparelho de quem cria a sala conduz a partida. Consequências:
+Não há servidor próprio. As salas e o ranking trocam mensagens por serviços públicos e gratuitos de MQTT (Eclipse, shiftr.io, EMQX e HiveMQ), e o aparelho de quem cria a sala conduz a partida. Consequências:
 
 - os apelidos e resultados são públicos: não use nome completo;
 - os serviços não têm garantia, e o ranking compartilhado pode ser apagado. Cada aparelho guarda os próprios resultados e os reenvia;
