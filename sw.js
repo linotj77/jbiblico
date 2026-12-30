@@ -1,4 +1,4 @@
-const VERSAO='7099588314'; /* atualizada por: python3 fontes/versao.py */
+const VERSAO='ae3482dc68'; /* atualizada por: python3 fontes/versao.py */
 /* Guarda o jogo no aparelho para abrir sem internet. A versão nova entra na abertura seguinte. */
 const NOME='sabe-dizer-'+VERSAO,ARQ=['./','app.js','perguntas.json','mqtt.min.js','manifest.webmanifest','letras/figtree.woff2','letras/young-serif.woff2','icones/192.png'];
 const RAIZ=new URL('./',self.location).href;

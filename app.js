@@ -214,7 +214,7 @@ let ocupado=false;const umaVez=f=>async()=>{if(ocupado)return;ocupado=true;try{a
 $('criar').onclick=umaVez(async()=>{const n=nomeOk('gs');if(n)await cria({n:+$('qtd').value,publica:false,nome:n,aviso:m=>$('gs').textContent=m})});
 $('fe').addEventListener('submit',e=>{e.preventDefault();umaVez(async()=>{const n=nomeOk('gs');if(n)await entra($('cod').value,n,m=>$('gs').textContent=m)})()});
 $('rapida').onclick=umaVez(async()=>{const n=nomeOk('os');if(!n)return;$('os').textContent='Procurando uma sala…';for(let i=0;i<10&&!abertas().length;i++)await new Promise(r=>setTimeout(r,500));const s=abertas()[0];if($('online').hidden)return;fechaVit();const av=m=>$('os').textContent=m;s?await entra(s.cod,n,av):await cria({n:+$('oqtd').value,publica:true,nome:n,aviso:av})});
-$('copia').onclick=async()=>{const b=$('copia');try{await navigator.clipboard.writeText(R.link);b.textContent='Link copiado'}catch{$('es').textContent=R.link}setTimeout(()=>b.textContent='Copiar link de convite',2500)};
+$('copia').onclick=async()=>{const b=$('copia');try{self.AppSD?AppSD.copia(R.link):await navigator.clipboard.writeText(R.link);b.textContent='Link copiado'}catch{$('es').textContent=R.link}setTimeout(()=>b.textContent='Copiar link de convite',2500)};
 $('inicia').onclick=()=>{if(R?.dono&&R.st.js.length>1)inicia()};
 $('deixa').onclick=$('psai').onclick=()=>{larga(true);tela('home')};
 $('denovo').onclick=()=>{if(!R?.dono)return;const s=R.st;s.fase='sala';s.i=-1;delete s.q;delete s.certa;delete s.ult;for(const j of s.js)Object.assign(j,{vivo:true,certas:0,ms:0});s.js=s.js.filter(j=>j.on);espalha()};
@@ -235,21 +235,25 @@ const doLink=()=>{const m=/^#sala-([A-Za-z0-9]{6})$/.exec(location.hash);if(!m||
 addEventListener('hashchange',doLink);
 
 /* ---------- aplicativo instalável ---------- */
-let pedido=null;
-const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const pintaInst=()=>{$('inst').hidden=instalado()};
+let pedido=null;const APK=+(/SabeDizerApp\/(\d+)/.exec(navigator.userAgent)?.[1]||0); /* versão do aplicativo Android, ou 0 no navegador */
+const instalado=()=>APK||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const pintaInst=()=>{$('inst').hidden=!!instalado();$('bapk').hidden=iOS;if(!iOS)$('binst').textContent='Instalar pelo navegador'};$('bapk').href=SITE+'sabe-dizer.apk';
 const comoInstala=()=>{const u=navigator.userAgent;
-  if(/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1)return 'No iPhone ou iPad, com esta página aberta no Safari:\n1. Toque em Compartilhar (o quadrado com a seta para cima). Se ele não aparecer, toque antes em ···.\n2. Toque em Adicionar à Tela de Início.\n3. Toque em Adicionar.';
+  if(iOS)return 'No iPhone ou iPad, com esta página aberta no Safari:\n1. Toque em Compartilhar (o quadrado com a seta para cima). Se ele não aparecer, toque antes em ···.\n2. Toque em Adicionar à Tela de Início.\n3. Toque em Adicionar.';
   if(/Android/.test(u))return 'No Android, com esta página aberta no Chrome:\n1. Toque nos três pontinhos.\n2. Toque em Adicionar à tela inicial ou em Instalar app.\n3. Confirme.\nSe já instalou, abra pelo ícone Sabe Dizer.';
   return 'No computador, abra esta página no Chrome ou no Edge e clique no ícone de instalar, no fim da barra de endereço. Se já instalou, abra pelo ícone Sabe Dizer.'};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;pintaInst()});
 addEventListener('appinstalled',()=>{pedido=null;$('inst').hidden=true;$('msg').textContent='Aplicativo instalado. Procure o ícone Sabe Dizer.'});
+$('bapk').onclick=()=>{$('ins').textContent='Quando o arquivo sabe-dizer.apk terminar de baixar:\n1. Toque nele, na notificação ou na pasta Downloads.\n2. Se o Android pedir, permita instalar aplicativos desta fonte.\n3. Toque em Instalar.'};
 $('binst').onclick=async()=>{const i=$('ins');
   if(semRede){i.textContent='Para instalar, abra ';const a=el('a',SITE);a.href=SITE;a.target='_blank';a.rel='noopener';i.append(a);return}
   if(pedido){const p=pedido;pedido=null;p.prompt();await p.userChoice.catch(()=>{});return}
   i.textContent=i.textContent?'':comoInstala()};
 pintaInst();
-if(!semRede&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+self.noInicio=()=>!$('home').hidden;self.vaiInicio=()=>{fechaVit();if(R)larga(true);else if(g){acaba();return}tela('home')};
+if(APK)fetch('app.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!(j.versao>APK)||$('home').hidden)return;const m=$('msg'),a=el('a','Baixar atualização');m.textContent='Há uma versão nova do aplicativo. ';a.href=SITE+'sabe-dizer.apk';m.append(a)}).catch(()=>{});
+if(!APK&&!semRede&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('online',()=>{if(!semRede)ligaRk()});
 
 /* ---------- início ---------- */

@@ -16,6 +16,12 @@ Toque em **Instalar aplicativo** na tela inicial. No iPhone, use **Compartilhar 
 
 Depois de mudar qualquer arquivo do jogo, rode `python3 fontes/versao.py` antes de publicar. Sem isso, os aplicativos instalados continuam na versão antiga.
 
+## Aplicativo Android
+
+Baixe em https://linotj77.github.io/jbiblico/sabe-dizer.apk (Android 7 ou mais novo). O jogo inteiro vai dentro do arquivo.
+
+Para lançar uma versão nova: aumente `versao` em `app.json`, rode `android/monta.sh` com a mesma chave de assinatura e publique. Os aplicativos instalados avisam que há atualização. A chave não fica neste repositório; sem ela, não dá para atualizar quem já instalou.
+
 ## Publicar com o GitHub Pages
 
 Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)` e salve. Não há etapa de compilação.
@@ -30,6 +36,7 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta 
 | `mqtt.min.js` | [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.18.1, licença MIT |
 | `manifest.webmanifest`, `sw.js`, `icones/` | instalação e uso sem internet |
 | `letras/` | fontes Figtree e Young Serif, licença OFL |
+| `android/`, `sabe-dizer.apk`, `app.json` | aplicativo Android |
 | `fontes/` | textos que geram o banco; rode `python3 build.py` dentro da pasta |
 
 Não há servidor próprio. As salas e o ranking trocam mensagens por serviços públicos e gratuitos de MQTT (Eclipse, shiftr.io, EMQX e HiveMQ), e o aparelho de quem cria a sala conduz a partida. Consequências:
